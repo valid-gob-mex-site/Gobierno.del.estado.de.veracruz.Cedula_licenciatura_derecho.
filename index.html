@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Búsqueda de Cédulas Profesionales</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* Encabezado */
+        header {
+            background-color: #6b1433;
+            color: white;
+            text-align: center;
+            padding: 25px 20px 10px 20px;
+        }
+
+        header h1 {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        header h2 {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 1.2rem;
+            text-decoration: underline;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .sub-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            padding: 0 10px 5px 10px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            padding-top: 8px;
+        }
+
+        /* Contenido principal */
+        main {
+            padding: 15px 30px 30px 30px;
+        }
+
+        .breadcrumb {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .breadcrumb span {
+            color: #333;
+        }
+
+        .title-section h2 {
+            font-size: 1.6rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .title-section hr {
+            width: 40px;
+            border: 2px solid #8a7b6b;
+            margin-bottom: 15px;
+        }
+
+        .description {
+            font-size: 0.8rem;
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        /* Pestañas */
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            background-color: #f5f5f5;
+            color: #555;
+            margin-right: 2px;
+        }
+
+        .tab.active {
+            background-color: #6b1433;
+            color: white;
+            border-color: #6b1433;
+        }
+
+        /* Formulario */
+        .form-container {
+            background-color: #f9f9fb;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #444;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            padding: 6px 8px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            background-color: #fff;
+            color: #333;
+            min-width: 180px;
+        }
+
+        /* Botones */
+        .buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            font-size: 0.85rem;
+            border-radius: 3px;
+            cursor: pointer;
+            background-color: #fff;
+            border: 1px solid #888;
+            color: #555;
+        }
+
+        .btn-buscar {
+            border-color: #a07a7a;
+            color: #333;
+        }
+
+        /* Resultados - OCULTOS al inicio */
+        .results-container {
+            display: none;
+        }
+
+        .results-container.show {
+            display: block;
+        }
+
+        .results-title {
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #444;
+            margin: 25px 0 15px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+            text-align: left;
+        }
+
+        th {
+            color: #555;
+            font-weight: bold;
+            padding: 8px 4px;
+            border-bottom: 1px solid #ddd;
+            vertical-align: bottom;
+        }
+
+        td {
+            padding: 8px 4px;
+            border-bottom: 1px solid #eee;
+            vertical-align: top;
+            line-height: 1.4;
+        }
+
+        .status-icon {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        /* Paginación */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 20px;
+        }
+
+        .page-item {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            font-size: 0.75rem;
+            color: #555;
+        }
+
+        .page-item.active {
+            background-color: #6b1433;
+            color: white;
+            border-color: #6b1433;
+        }
+
+        /* Icono flotante */
+        .floating-icon {
+            position: fixed;
+            bottom: 20px;
+            left: 10px;
+            width: 50px;
+            height: 50px;
+            background-color: #333;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            opacity: 0.8;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>GOBIERNO DE MÉXICO</h1>
+        <h2>REGISTRO NACIONAL DE PROFESIONALISTAS</h2>
+        <div class="sub-header">
+            <span>Validación Digital</span>
+            <span>WWW.GOB.MEX.SITE.MX</span>
+        </div>
+    </header>
+
+    <main>
+        <div class="breadcrumb">
+            🏠 Inicio &gt; <span>Búsqueda de Cédulas Profesionales</span>
+        </div>
+
+        <div class="title-section">
+            <h2>Realiza tu búsqueda de forma segura y confiable.</h2>
+            <hr>
+        </div>
+
+        <p class="description">
+            Al ingresar los datos, los resultados le mostrarán que la persona profesionista cuenta con <strong>título registrado y cédula profesional expedida</strong>, cumpliendo con todos los requisitos de la ley.
+        </p>
+        <p class="description">
+            La información publicada en este sitio se realiza en estricto apego a la Política de Datos Abiertos y en congruencia con los principios que rigen su publicación. Dicha información se actualiza de manera periódica; en consecuencia, la Secretaría de Educación Pública se deslinda de cualquier responsabilidad derivada del uso, reproducción, adecuación o modalidad que pudiera adquirir en sitios web distintos al oficial.
+        </p>
+
+        <div class="tabs">
+            <div class="tab active">Datos generales</div>
+            <div class="tab">Número de cédula</div>
+        </div>
+
+        <div class="form-container">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nombre(s)*:</label>
+                    <input type="text" id="nombre" placeholder="Escribe el nombre">
+                </div>
+                <div class="form-group">
+                    <label>Primer Apellido*:</label>
+                    <input type="text" id="apellido1" placeholder="Primer apellido">
+                </div>
+                <div class="form-group">
+                    <label>Segundo Apellido:</label>
+                    <input type="text" id="apellido2" placeholder="Segundo apellido">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>CURP:</label>
+                    <input type="text" id="curp" placeholder="Ingresa tu CURP">
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn btn-buscar" onclick="mostrarResultado()">Buscar</button>
+                <button class="btn" onclick="limpiarFormulario()">Limpiar</button>
+                <button class="btn">Descargar CSV</button>
+            </div>
+        </div>
+
+        <!-- RESULTADOS OCULTOS hasta dar clic en Buscar -->
+        <div class="results-container" id="resultados">
+            <div class="results-title">Resultados de la Búsqueda</div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Núm.<br>Cédula</th>
+                        <th>Nombre</th>
+                        <th>Primer<br>Apellido</th>
+                        <th>Segundo<br>Apellido</th>
+                        <th>Género</th>
+                        <th>Institución</th>
+                        <th>Profesión</th>
+                        <th>Entidad<br>Federativa<br>Institución</th>
+                        <th>Año de<br>Registro</th>
+                        <th>Constancia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>11967913226</td>
+                        <td>GUILLERMO<br>ISRAEL</td>
+                        <td>VÁZQUEZ</td>
+                        <td>OLGUÍN</td>
+                        <td>MASCULINO</td>
+                        <td>INSTITUTO DE<br>ESTUDIOS SUPERIORES<br>ESDEL VALLE DE<br>ORIZABA</td>
+                        <td>LICENCIATURA EN<br>DERECHO PENAL</td>
+                        <td>CÓRDOBA<br>VERACRUZ</td>
+                        <td>2022</td>
+                        <td><span class="status-icon">📄</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="pagination">
+                <div class="page-item">«</div>
+                <div class="page-item active">1</div>
+                <div class="page-item">»</div>
+            </div>
+        </div>
+    </main>
+
+    <div class="floating-icon">🔍</div>
+
+    <script>
+        // Muestra la tabla al dar clic en Buscar
+        function mostrarResultado() {
+            document.getElementById('resultados').classList.add('show');
+            window.scrollBy({ top: 300, behavior: 'smooth' });
+        }
+
+        // Limpia los campos y oculta los resultados
+        function limpiarFormulario() {
+            document.getElementById('nombre').value = '';
+            document.getElementById('apellido1').value = '';
+            document.getElementById('apellido2').value = '';
+            document.getElementById('curp').value = '';
+            document.getElementById('resultados').classList.remove('show');
+        }
+    </script>
+
+</body>
+</html>
